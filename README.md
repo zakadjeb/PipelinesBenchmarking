@@ -32,7 +32,7 @@ The first phase generates synthetic EEG recordings using SEREEGA and HARTMUT, pr
 
 The simulation includes:
 
-- 10 simulated participants.
+- 20 simulated participants.
 - 20 minutes of continuous EEG per participant.
 - Multiple neural sources with predefined spatial and temporal properties.
 - Event-related activity, including central N100 and occipital P100 responses.
@@ -43,11 +43,12 @@ The simulation includes:
 
 For each participant, three datasets are generated with different noise levels:
 
-| Condition | Description |
-|---|---|
-| Low noise | Relatively clean EEG recordings |
-| Medium noise | Recordings with more pronounced artifacts |
-| High noise | Challenging recordings representative of mobile EEG conditions |
+| Condition | Description | Compares to |
+|---|---|---|
+| Groundt truth | Clean simulated EEG data | - |
+| Low noise | Relatively clean EEG recordings | Seated EEG experiments |
+| Medium noise | Recordings with more pronounced artifacts | Motion-involving EEG |
+| High noise | Challenging recordings representative of mobile EEG conditions | Fully mobile EEG |
 
 The underlying neural activity serves as the ground truth against which the processed datasets are subsequently evaluated.
 
@@ -55,25 +56,23 @@ The underlying neural activity serves as the ground truth against which the proc
 
 `PhaseTwoProcessingEEG.m`
 
-The second phase implements a modular preprocessing framework that enables systematic comparisons between different EEG preprocessing pipelines.
+The second phase implements a modular preprocessing framework that enables systematic comparisons between different EEG preprocessing pipelines. This is designed in a modular sense so that pipelines can easily be tested.
 
-Rather than assuming that a single preprocessing strategy is optimal, the framework allows individual preprocessing modules to be included or excluded.
+The loadModules currently include:
 
-The available modules are executed in the following order:
-
+0. Load dataset
 1. Zapline-Plus
 2. Band-pass filtering
-3. Downsampling to 250 Hz
+3. Downsampling
 4. Channel localization
 5. Bad channel detection and interpolation
 6. GEDAI
 7. Artifact Subspace Reconstruction (ASR)
 8. Adaptive Mixture Independent Component Analysis (AMICA)
 9. ICA weight transfer
-
-Bad channel detection is based on spectral, probability, and kurtosis measures, using a threshold of three standard deviations. Information about interpolated channels is retained for subsequent evaluation.
-
-The modular structure allows the systematic investigation of individual preprocessing methods, combinations of methods, and interactions between preprocessing steps.
+10. Epoching
+11. Autoreject epochs
+12. Save dataset
 
 All processed datasets are prepared and saved for evaluation in Phase Three.
 
@@ -81,9 +80,7 @@ All processed datasets are prepared and saved for evaluation in Phase Three.
 
 `PhaseThreeComparingEEG.m`
 
-The third phase evaluates how successfully the different preprocessing pipelines recover the known ground truth.
-
-The evaluation is divided into three complementary studies, each addressing a distinct methodological question.
+The third phase evaluates how successfully the different preprocessing pipelines recover the known ground truth. The evaluation is divided into three complementary studies, each addressing a distinct methodological question.
 
 ### Study 1 — Independent Component Recovery
 
@@ -94,13 +91,10 @@ The first study investigates the ability of AMICA to recover the simulated indep
 Since the original mixing matrix is known, the estimated mixing matrices can be directly compared against the ground truth after accounting for the permutation, polarity, and scaling ambiguities inherent to ICA.
 
 The evaluation focuses on:
-
 - Matching estimated independent components to ground-truth sources.
 - Spatial similarity between estimated and ground-truth component projections.
 - Accuracy of mixing matrix recovery.
-- Proportion of successfully recovered neural sources.
 - Robustness of source recovery across noise levels.
-- The influence of preprocessing before AMICA.
 
 The objective is to determine which preprocessing strategies best facilitate the recovery of the original neural sources.
 
@@ -108,14 +102,10 @@ The objective is to determine which preprocessing strategies best facilitate the
 
 **How well can preprocessing pipelines recover neural signals without independent component decomposition?**
 
-The second study evaluates preprocessing strategies that do not rely on AMICA.
-
-Processed EEG signals are compared directly against the ground-truth EEG at the channel level, focusing on two fundamental measures:
+The second study evaluates preprocessing strategies that do not rely on AMICA. Processed EEG signals are compared directly against the ground-truth EEG at the channel level, focusing on two fundamental measures:
 
 - **Event-related potentials (ERPs):** Recovery of the amplitude, latency, and morphology of simulated event-related responses.
 - **Power spectral densities (PSDs):** Recovery of the spectral properties of the underlying neural activity.
-
-This study investigates whether preprocessing methods can sufficiently suppress artifacts while preserving neural activity without relying on ICA-based artifact correction.
 
 ### Study 3 — Neural Signal Recovery With AMICA and Weight Transfer
 
@@ -132,30 +122,13 @@ Four strategies are compared:
 | AMICA → GEDAI + AMICA | Without GEDAI | With GEDAI |
 | GEDAI + AMICA → AMICA | With GEDAI | Without GEDAI |
 
-The motivation is that the preprocessing conditions that facilitate independent component decomposition may not necessarily be the same conditions that best preserve the original neural signals.
-
-For example, GEDAI may improve the estimation of independent components, while applying the resulting ICA weights to data that have not undergone GEDAI may yield a different balance between artifact suppression and neural signal preservation.
+The motivation is that the preprocessing conditions that facilitate independent component decomposition may not necessarily be the same conditions that best preserve the original neural signals. For example, GEDAI may improve the estimation of independent components, while applying the resulting ICA weights to data that have not undergone GEDAI may result in a different balance between artifact and neural signal quality.
 
 As in Study 2, the evaluation focuses on the recovery of ERPs and PSDs relative to the ground truth.
 
 ## What Are We Actually Benchmarking?
 
-PipelinesBenchmarking is not designed to identify a single universally optimal EEG preprocessing pipeline. Instead, it provides a controlled framework for investigating multiple, potentially competing, objectives of EEG preprocessing.
-
-Specifically, the project investigates:
-
-- The effectiveness of individual preprocessing methods.
-- The effectiveness of combinations of preprocessing methods.
-- Interactions between preprocessing modules.
-- Sensitivity to different types and levels of noise.
-- Independent component and neural source recovery.
-- Mixing matrix reconstruction.
-- Preservation of temporal neural activity.
-- Preservation of spectral neural activity.
-- Neural signal recovery with and without AMICA.
-- The effectiveness of ICA weight transfer.
-- Trade-offs between artifact suppression and neural signal preservation.
-- Whether optimal source decomposition also implies optimal neural signal reconstruction.
+PipelinesBenchmarking is not designed to identify a single universally optimal EEG preprocessing pipeline. Instead, it provides a controlled framework for investigating multiple, potentially competing, objectives of EEG preprocessing. Some strategies may be better for mobile rather than seated experiments.
 
 A pipeline that performs exceptionally well in recovering independent components may not necessarily perform equally well in preserving ERPs or PSDs. Likewise, a pipeline that performs well under low-noise conditions may not generalize to mobile EEG recordings.
 
@@ -165,13 +138,13 @@ A pipeline that performs exceptionally well in recovering independent components
 
 This project is under active development. Simulation parameters, preprocessing configurations, and evaluation metrics may evolve as the benchmarking framework is refined.
 
-## Research Group
-
-Brain, Body, Architecture Research (BBAR)  
-Department of Architecture, Design and Media Technology  
-Aalborg University, Denmark
-
-## Collaborators
+## Researchers
 
 - Amir Kalantarifard — Aalborg University
 - Sevgi Şengül Ayan — Antalya Bilim University
+- Zakaria Djebbara, Aalborg University
+
+
+Brain, Behavior, Architecture Research (BBAR)  
+Department of Architecture, Design and Media Technology  
+Aalborg University, Denmark
