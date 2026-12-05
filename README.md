@@ -9,6 +9,7 @@
 - SEREEGA
 - HARTMUT
 - Zapline-Plus
+- DIPFIT
 - GEDAI
 - ASR
 - AMICA
