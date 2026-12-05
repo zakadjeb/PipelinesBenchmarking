@@ -1,12 +1,23 @@
-# BenchMyBrain
+# PipelinesBenchmarking
 
 **A simulation-based benchmark for EEG preprocessing, independent component recovery, and neural signal reconstruction.**
+
+## Toolboxes and Dependencies
+
+- MATLAB
+- EEGLAB
+- SEREEGA
+- HARTMUT
+- Zapline-Plus
+- GEDAI
+- ASR
+- AMICA
 
 ## Overview
 
 EEG preprocessing involves numerous methodological decisions that influence the quality and interpretability of the resulting neural signals. However, evaluating the effectiveness of different preprocessing pipelines remains challenging because the underlying neural activity is generally unknown in empirical EEG recordings.
 
-BenchMyBrain addresses this challenge by generating synthetic EEG datasets with known ground-truth neural sources and systematically introducing different types and levels of noise. This provides a controlled framework for evaluating how different preprocessing strategies affect the recovery of neural sources, event-related potentials (ERPs), and power spectral densities (PSDs).
+PipelinesBenchmarking addresses this challenge by generating synthetic EEG datasets with known ground-truth neural sources and systematically introducing different types and levels of noise. This provides a controlled framework for evaluating how different preprocessing strategies affect the recovery of neural sources, event-related potentials (ERPs), and power spectral densities (PSDs).
 
 The project pays particular attention to mobile EEG and Mobile Brain/Body Imaging (MoBI), where movement-related artifacts and low signal-to-noise ratios present substantial methodological challenges.
 
@@ -128,7 +139,7 @@ As in Study 2, the evaluation focuses on the recovery of ERPs and PSDs relative 
 
 ## What Are We Actually Benchmarking?
 
-BenchMyBrain is not designed to identify a single universally optimal EEG preprocessing pipeline. Instead, it provides a controlled framework for investigating multiple, potentially competing, objectives of EEG preprocessing.
+PipelinesBenchmarking is not designed to identify a single universally optimal EEG preprocessing pipeline. Instead, it provides a controlled framework for investigating multiple, potentially competing, objectives of EEG preprocessing.
 
 Specifically, the project investigates:
 
@@ -149,17 +160,6 @@ A pipeline that performs exceptionally well in recovering independent components
 
 **The overarching objective is therefore not simply to determine which pipeline performs best, but to understand which preprocessing strategies perform best, for which analytical objectives, and under which recording conditions.**
 
-## Dependencies
-
-- MATLAB
-- EEGLAB
-- SEREEGA
-- HARTMUT
-- Zapline-Plus
-- GEDAI
-- ASR
-- AMICA
-
 ## Project Status
 
 This project is under active development. Simulation parameters, preprocessing configurations, and evaluation metrics may evolve as the benchmarking framework is refined.
@@ -169,3 +169,8 @@ This project is under active development. Simulation parameters, preprocessing c
 Brain, Body, Architecture Research (BBAR)  
 Department of Architecture, Design and Media Technology  
 Aalborg University, Denmark
+
+## Collaborators
+
+- Amir Kalantarifard — Aalborg University
+- Sevgi Şengül Ayan — Antalya Bilim University
